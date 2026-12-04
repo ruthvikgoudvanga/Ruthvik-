@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ShoppingZone - Online Shopping</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">   
+</head>
+<body>
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="#">ShoppingZone</a>
+
+        <button class="navbar-toggler" type="button"
+        data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="menu">
+
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="#products">Products</a></li>
+                <li class="nav-item"><a class="nav-link" href="#categories">Categories</a></li>
+                <li class="nav-item"><a class="nav-link" href="#footer">Contact</a></li>
+                <li class="nav-item"><a class="nav-link" href="product-table.html">Product Table</a></li>
+            </ul>
+            <form class="d-flex">
+                <input class="form-control me-2"
+                type="search" placeholder="Search products">
+
+                <button class="btn btn-warning" type="submit">
+                    Search
+                </button>
+                <a href="shopping.html" class="btn btn-outline-warning ms-2">
+                    Logout</a>
+            </form>
+        </div>
+    </div>
+</nav>
+<!-- CAROUSEL -->
+<div id="shopCarousel" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#shopCarousel"
+        data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#shopCarousel"
+        data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#shopCarousel"
+        data-bs-slide-to="2"></button>
+    </div>
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1400"
+            class="d-block w-100 banner-img" alt="Fashion store">
+            <div class="carousel-caption">
+                <h1>Welcome to ShoppingZone</h1>
+                <p>Discover the latest fashion trends</p>
+                <a href="#products" class="btn btn-warning">Shop Now</a>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1400"
+            class="d-block w-100 banner-img" alt="Fashion collection">
+            <div class="carousel-caption">
+                <h1>New Fashion Collection</h1>
+                <p>Style yourself with the latest collection</p>
+                <a href="#products" class="btn btn-warning">Explore Now</a>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=1400"
+            class="d-block w-100 banner-img" alt="Shopping sale">
+
+            <div class="carousel-caption">
+                <h1>Big Shopping Sale</h1>
+                <p>Grab your favorite products today!</p>
+                <a href="#products" class="btn btn-warning">Buy Now</a>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button"
+    data-bs-target="#shopCarousel" data-bs-slide="prev">
+
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+
+    <button class="carousel-control-next" type="button"
+    data-bs-target="#shopCarousel" data-bs-slide="next">
+
+        <span class="carousel-control-next-icon"></span>
+    </button>
+
+</div>
+
+
+<!-- CATEGORIES -->
+<section class="container my-5" id="categories">
+
+    <h2 class="text-center section-title">Shop By Category</h2>
+
+    <div class="row text-center g-3">
+
+        <div class="col-6 col-md-3">
+            <div class="category">
+                <h5>Fashion</h5>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="category">
+                <h5>Electronics</h5>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="category">
+                <h5>Shoes</h5>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="category">
+                <h5>Accessories</h5>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- PRODUCTS: 4 ROWS AND 4 COLUMNS -->
+<section class="container my-5" id="products">
+
+    <h2 class="text-center section-title">Our Products</h2>
+
+    <!-- ROW 1 -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500" class="card-img-top img-size "style="height: 200px;"  alt="T-shirt" id="product1">
+                <div class="card-body text-center">
+                    <h5>T-Shirt</h5>
+                    <p>₹599</p>
+                    <a href="#" class="btn btn-primary">Buy Now 1</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500" class="card-img-top img-size "style="height: 200px;" alt="Shoes">
+                <div class="card-body text-center">
+                    <h5>Sports Shoes</h5>
+                    <p>₹1499</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500" class="card-img-top img-size "style="height: 200px;" alt="Headphones">
+                <div class="card-body text-center">
+                    <h5>Headphones</h5>
+                    <p>₹999</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500" class="card-img-top img-size "style="height: 200px;" alt="Watch">
+                <div class="card-body text-center">
+                    <h5>Watch</h5>
+                    <p>₹2499</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ROW 2 -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=500" class="card-img-top" style="height: 200px;" alt="Handbag">
+                <div class="card-body text-center">
+                    <h5>Handbag</h5>
+                    <p>₹1299</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=500" class="card-img-top" style="height: 200px;" alt="Jacket">
+                <div class="card-body text-center">
+                    <h5>Jacket</h5>
+                    <p>₹1999</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=500" class="card-img-top" style="height: 200px;" alt="Sunglasses">
+                <div class="card-body text-center">
+                    <h5>Sunglasses</h5>
+                    <p>₹799</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=500" class="card-img-top" style="height: 200px;" alt="Camera">
+                <div class="card-body text-center">
+                    <h5>Camera</h5>
+                    <p>₹4999</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ROW 3 -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1503602642458-232111445657?w=500" class="card-img-top" style="height: 200px;" alt="Chair">
+                <div class="card-body text-center">
+                    <h5>Chair</h5>
+                    <p>₹2999</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=500" class="card-img-top" style="height: 200px;" alt="Luxury Purse">
+                <div class="card-body text-center">
+                    <h5>Luxury Purse</h5>
+                    <p>₹1599</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=500" class="card-img-top" style="height: 200px;" alt="Glasses">
+                <div class="card-body text-center">
+                    <h5>Fashion Glasses</h5>
+                    <p>₹699</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=500" class="card-img-top" style="height: 200px;" alt="Sneakers">
+                <div class="card-body text-center">
+                    <h5>Sneakers</h5>
+                    <p>₹1899</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ROW 4 -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=500" class="card-img-top" style="height: 200px;" alt="Dress">
+                <div class="card-body text-center">
+                    <h5>Summer Dress</h5>
+                    <p>₹1199</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500" class="card-img-top" style="height: 200px;" alt="Smartwatch">
+                <div class="card-body text-center">
+                    <h5>Smart Watch</h5>
+                    <p>₹2999</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500" class="card-img-top" style="height: 200px;" alt="Shoes">
+                <div class="card-body text-center">
+                    <h5>Casual Shoes</h5>
+                    <p>₹1399</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card product-card">
+                <img src="https://images.unsplash.com/photo-1506629905607-d9b8b4e3b9e2?w=500" class="card-img-top" style="height: 200px;" alt="Backpack">
+                <div class="card-body text-center">
+                    <h5>Backpack</h5>
+                    <p>₹899</p>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-dark text-light py-4" id="footer">
+
+    <div class="container">
+
+        <div class="row">
+
+            <div class="col-md-4 mb-4">
+                <h3>ShoppingZone</h3>
+                <p>
+                    Your one-stop destination for fashion,
+                    electronics and lifestyle products.
+                </p>
+            </div>
+
+            <div class="col-md-4 mb-4">
+                <h5>Quick Links</h5>
+                <ul>
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#products">Products</a></li>
+                    <li><a href="#categories">Categories</a></li>
+                    <li><a href="shopping.html">Login</a></li>
+                    <li><a href="product-table.html">Product Table</a></li>
+                </ul>
+            </div>
+
+            <div class="col-md-4 mb-4">
+                <h5>Contact Us</h5>
+                <p>Email: support@shoppingzone.com</p>
+                <p>Phone: +91 7989943466</p>
+                <p>Location: Hyderabad, India</p>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <p class="text-center mb-0">
+            © 2026 ShoppingZone. All Rights Reserved.
+        </p>
+
+    </div>
+
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
