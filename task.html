@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <script>
+    let name=prompt("Enter your name:");
+    let price=prompt("Enter the price of the product:");
+    let quantity=prompt("Enter the quantity of the product:");
+    name=String(name);
+    price=Number(price);
+    quantity=Number(quantity);
+    document.write(typeof name+"<br>");
+    document.write(typeof price+"<br>");
+    document.write(typeof quantity+"<br>");
+    document.write("Hello, " + name + "!<br>");
+    document.write("Price : " +  price + "<br>");
+    document.write("Quantity : " +  quantity + "<br>");
+    let subtotal=price*quantity;
+    document.write("Subtotal : " + subtotal + "<br>");
+    let discount=subtotal>=1000 ? subtotal * 0.1 : 0;
+    document.write("Discount : " + discount + "<br>");
+    let amount_after_discount=subtotal-discount;
+    let gst= amount_after_discount*0.18;
+    document.write("GST : " + gst + "<br>");
+    let totalAmount=amount_after_discount+gst;
+    document.write("Total amount : " + totalAmount + "<br>");
+  </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <script>
+    let arr = ["apple",10,"banana","21","mango",31,"grapes",40,true,false];
+    let stringcount=0,numbercount=0;evennumber=0;oddnumber=0;booleancount=0;
+    for( let i=0;i<arr.length;i++){
+    if(typeof arr[i] ==="string"){
+    stringcount++;
+    let vowelcount=0, consonantcount=0;
+    for(let j=0; j<arr[i].length; j++){
+    let ch = arr[i][j];
+    if(ch === "a" || ch === "e" || ch === "i" || ch === "o" || ch === "u"){
+    vowelcount++;
+    }
+    else{
+    consonantcount++;
+    }
+    }
+    console.log("String:", arr[i]);
+    console.log("Vowels:", vowelcount);
+    console.log("Consonants:", consonantcount);
+    }
+    else if(typeof arr[i] ==="number" ){
+    if(arr[i] % 2 === 0){
+    console.log("even number:",arr[i])
+    evennumber++;
+    }
+   else{
+   console.log("odd number:",arr[i])
+   oddnumber++;
+  }
+  numbercount++;
+  }
+  else{
+  booleancount++;
+  }
+  }
+  console.log("number of strings",stringcount);
+  console.log("number of numbers",numbercount);
+  console.log("number of even numbers",evennumber);
+  console.log("number of odd numbers",oddnumber);
+  console.log("number of boolean values",booleancount);
+  </script>
+</body>
+</html>

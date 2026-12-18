@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <h2>Movie Ticket Booking</h2>
+  <label for="name">Name:</label>
+  <input type="text" id="name" required><br><br>
+  <label for="age">Age:</label>
+  <input type="number" id="age" required> <br><br>
+  <label for="tickets">Tickets:</label>
+  <input type="number" id="tickets" required><br><br>
+  <label for="seat">Seat Type(gold/silver):</label>
+  <select id="seat">
+    <option value="silver">silver</option>
+    <option value="gold">gold</option>
+  </select><br><br>
+  <label for="coupon">Coupon Code(optional):</label>
+  <input type="text" id="coupon"><br><br>
+  <button type="button" onclick="bookTicket();">Book Now</button>
+  <div id="output" style="display: none";></div>
+    <script>
+      function bookTicket(){
+        let theatre="Ruthvik Cinemas";
+        let name = document.getElementById("name").value;
+        let age = Number(document.getElementById("age").value);
+        let tickets = Number(document.getElementById("tickets").value);
+        let seat = document.getElementById("seat").value;
+        let coupon = String(document.getElementById("coupon").value);
+        let price = (seat==="gold") ? 300 : 200;
+        let subtotal = tickets * price;
+        let  ageDiscount = (age < 12 || age >= 60 ) ? subtotal * 0.05 : 0 ;
+        let afterAgeDiscount = subtotal - ageDiscount;
+        let couponDiscount = (coupon === "FIRSTSAVE") ? afterAgeDiscount* 0.1 : 0 ;
+        let couponMessage = (coupon === "") ? "no coupon used" : (coupon ==="FIRSTSAVE") ? "FIRSTSAVE applied (10%)":"Invalid Coupon Code" ;
+        let afterDiscount = afterAgeDiscount - couponDiscount;
+        let gst = afterDiscount * 0.15 ;
+        let total= afterDiscount + gst ;
+        let group = (tickets % 2 === 0) ? "Even Group" : "Odd Group";
+        document.getElementById("output").style.display="block";
+        document.getElementById("output").innerHTML=
+        "<h2>" + theatre + "</h2>" +
+        "<h3>Booking Information</h3>" + "<br>Booking For : " + name + 
+        "("+ "age :"+age+")" + "<br>Seat Type: " + seat +
+        "<br>Ticket Price: ₹" + price +"<br>Number of Tickets: " + tickets +
+        "<h3> Billing Information</h3>" + 
+        "<br>Subtotal: ₹" + subtotal +"<br>Age Discount: ₹" + ageDiscount +
+        "<br>Coupon Discount: ₹" + couponDiscount + "<br>Amount After Discount: ₹" + afterDiscount +
+        "<br>GST (15%): ₹" + gst +"<h3>Total Amount: ₹" + total + "</h3>" +
+        "Group Type :" +group ;
+      }
+    </script>
+</body>
+</html>

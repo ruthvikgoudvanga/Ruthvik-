@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATM</title>
+  <link href="atm.css" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+  <h2>ATM Withdrawal Simulator</h2>
+  <label for="pin">Enter Pin:</label>
+  <input type="password" id="pin" required><br><br>
+  <label for="amount">Withdraw Amount:</label>
+  <input type="number" id="amount" min="100"><br><br>
+  <button type="button" onclick="withdraw();">Withdraw</button>
+  </div>
+  <div id="output">
+    <script>
+      let balance = 30000;
+      let correctPin = 1234;
+      let receiptId; 
+      console.log("1234" === 1234, "1234" == 1234);
+      console.log(typeof "1234", typeof 1234);
+      function withdraw(){
+        let pinText = document.getElementById("pin").value;
+        let pin=Number(pinText);
+        let amount = Number(document.getElementById("amount").value);
+        let fee = 0;
+        let total;
+        if(pinText === ""||pin !== correctPin){
+          alert("Incorrect Pin. Please Try Again ");
+          console.log(typeof pinText , typeof pin , typeof balance)
+          return;
+        }
+        if(amount === 0 || amount < 100 || amount % 100 !== 0){
+          document.getElementById("output").innerHTML= "Invalid Amount. Enter Multiples of 100 ";
+          return;
+        }
+        fee = (amount >=5000) ? 20 : 0;
+        total = amount + fee;
+        if(total > balance){
+          document.getElementById("output").innerHTML="Insufficient Balance";
+          return;
+        }
+        balance -= total;
+        let notes500 = (amount / 500) | 0;
+        let remaining = amount % 500 ;
+        let notes200 = (remaining / 200) | 0;
+        remaining = remaining % 200;
+        let notes100 = (remaining / 100) | 0;
+        let half = amount / 2;
+        let double = amount * 2;
+        document.getElementById("output").innerHTML = 
+        "<h3>Transaction Successful</h3>" + "<br>Withdrawal Amount : " + amount +
+        "<br>Transaction Fee :" + fee + "<br> total :" + total + 
+        "<br><br> ATM Notes :" + "<Br>500 notes :" + notes500 +
+        "<br> 200 notes :" + notes200 + "<br> 100 notes : " + notes100 + 
+        "<br><br> Remaining Balance :" + balance +
+        "<br> Receipt Id : not genereted" +
+         "<br> Quick Math: half = " + half + ", double = " + double  ;  
+         console.log(typeof receiptId);
+      }
+    </script>
+    </div>
+</body>
+</html>

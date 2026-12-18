@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Mini Online Store</title>
+<link href="minionline.css" rel="stylesheet">    
+</head>
+<body>
+  <section>
+  <h2>Find Products</h2>
+  <input type="text" id="search" placeholder="Name or category">
+  <button onclick="searchProducts()">Search</button>
+  <div id="results"></div>
+  </section>
+  <section>
+  <h2>Shopping Cart</h2>
+  Product ID:
+  <input type="text" id="itemId">
+  Quantity:
+  <input type="text" id="itemQty">
+  <button onclick="addToCart()">Add to Cart</button><br><br>
+  Remove ID:
+  <input type="text" id="removeId">
+  <button onclick="removeFromCart()">Remove from Cart</button>
+  <p id="cartMessage"></p>
+  <div id="cartView"></div>
+  </section>
+  <section>
+  <h2>Checkout</h2>
+   Full Name:
+  <input type="text" id="custName"><br><br>
+  Email:
+  <input type="text" id="custEmail"><br><br>
+  Phone:
+  <input type="text" id="custPhone"><br><br>
+  Pincode:
+  <input type="text" id="custPin"><br><br>
+  Coupon:
+  <input type="text" id="coupon" placeholder="Optional"><br><br>
+  <button onclick="checkout()">Place Order</button>
+  <pre id="invoice"></pre>
+  </section>
+<script>
+const catalog = [
+    "P101|Wireless Mouse|Electronics|799|25",
+    "P102|Mechanical Keyboard|Electronics|2499|10",
+    "P103|USB-C Cable|Electronics|299|50",
+    "P104|Running Shoes|Fashion|1999|12",
+    "P105|Cotton T-Shirt|Fashion|499|40",
+    "P106|Backpack|Fashion|1299|15",
+    "P107|Steel Water Bottle|Home|599|30",
+    "P108|Desk Lamp|Home|899|8",
+    "P109|Notebook Pack|Stationery|199|100",
+    "P110|Gel Pen Set|Stationery|149|60"
+];
+const GST_RATE = 18;
+const MAX_PER_ITEM = 10;
+const FREE_SHIPPING_LIMIT = 1000;
+const SHIPPING_FEE = 60;
+var ids = [];
+var names = [];
+var cats = [];
+var prices = [];
+var stocks = [];
+var cartIds = [];
+var cartQty = [];
+var invoiceCount = 0;
+//seperating catalog data
+for (let i = 0; i < catalog.length; i++) {
+    let parts = catalog[i].split("|");
+    ids.push(parts[0]);
+    names.push(parts[1]);
+    cats.push(parts[2]);
+    prices.push(Number(parts[3]));
+    stocks.push(Number(parts[4]));
+}
+document.write("<h1>Mini Online Store</h1>");
+function searchProducts() {
+    let searchText = document.getElementById("search").value.trim().toLowerCase();
+    let output = "";
+    let count = 0;
+    output += "<p>";
+    for (let i = 0; i < ids.length; i++) {
+        if (searchText === "" ||
+            names[i].toLowerCase().includes(searchText) ||
+            cats[i].toLowerCase().includes(searchText)
+        ) {
+            count++;
+        }
+    }
+    output += count + " product(s) found.</p>";
+    if (count === 0) {
+        output += "No products found for \"" +document.getElementById("search").value + "\"";
+        document.getElementById("results").innerHTML = output;
+        return;
+    }
+    output += "<table>";
+    output += "<tr>";
+    output += "<th>ID</th>";
+    output += "<th>Product</th>";
+    output += "<th>Category</th>";
+    output += "<th>Price (Rs.)</th>";
+    output += "<th>Stock</th>";
+    output += "</tr>";
+    for (let i = 0; i < ids.length; i++) {
+      //product details displaying
+        if (
+            searchText === "" ||
+            names[i].toLowerCase().includes(searchText) ||
+            cats[i].toLowerCase().includes(searchText)
+        ) {
+            let stockText =stocks[i] === 0 ? "OUT" :stocks[i] < 10 ? stocks[i] + " (LOW)" : stocks[i];
+            output += "<tr>";
+            output += "<td>" + ids[i] + "</td>";
+            output += "<td>" + names[i] + "</td>";
+            output += "<td>" + cats[i] + "</td>";
+            output += "<td>" + prices[i] + "</td>";
+            output += "<td>" + stockText + "</td>";
+            output += "</tr>";
+        }
+    }
+    output += "</table>";
+    document.getElementById("results").innerHTML = output;
+}
+function displayCart() {
+    let output = "";
+    let totalItems = 0;
+    let subtotal = 0;
+    if (cartIds.length === 0) {
+        document.getElementById("cartView").innerHTML = "";
+        return;
+    }
+    output += "<table>";
+    output += "<tr>";
+    output += "<th>Item</th>";
+    output += "<th>Qty</th>";
+    output += "<th>Price</th>";
+    output += "<th>Line Total</th>";
+    output += "</tr>";
+    for (let i = 0; i < cartIds.length; i++) {
+        let pos = ids.indexOf(cartIds[i]);
+        let lineTotal = prices[pos] * cartQty[i];
+        subtotal += lineTotal;
+        totalItems += cartQty[i];
+        output += "<tr>";
+        output += "<td>" + names[pos] + "</td>";
+        output += "<td>" + cartQty[i] + "</td>";
+        output += "<td>" + prices[pos] + "</td>";
+        output += "<td>" + lineTotal.toFixed(2) + "</td>";
+        output += "</tr>";
+    }
+    output += "</table>";
+    output += "<p>Items in cart: " + cartIds.length +
+              " (total quantity " + totalItems + ")" +
+              " | Subtotal: Rs. " + subtotal.toFixed(2) + "</p>";
+    document.getElementById("cartView").innerHTML = output;
+}
+function addToCart() {
+    let typedId = document.getElementById("itemId").value;
+    let id = typedId.trim().toUpperCase();
+    let qtyText = document.getElementById("itemQty").value.trim();
+    let qty = Number(qtyText);
+    if (id === "") {
+        document.getElementById("cartMessage").innerText ="Error: Enter a product ID";
+        return;
+    }
+    let pos = ids.indexOf(id);
+    if (pos === -1) {
+        document.getElementById("cartMessage").innerText ="Error: Product " + id + " not found";
+        return;
+    }
+    if ( qtyText === "" ||!Number.isInteger(qty) ||qty < 1 || qty > MAX_PER_ITEM) {
+        document.getElementById("cartMessage").innerText =
+            "Error: Quantity must be a whole number from 1 to 10";
+        return;
+    }
+    let cartPos = cartIds.indexOf(id);
+    let existingQty = 0;
+    if (cartPos !== -1) {
+        existingQty = cartQty[cartPos];
+    }
+    if (existingQty + qty > MAX_PER_ITEM) {
+        document.getElementById("cartMessage").innerText =
+            "Error: Maximum 10 of one item per order";
+        return;
+    }
+    if (qty > stocks[pos]) {
+        document.getElementById("cartMessage").innerText =
+            "Error: Only " + stocks[pos] +
+            " left in stock for " + names[pos];
+        return;
+    }
+    stocks[pos] -= qty;
+    if (cartPos !== -1) {
+        cartQty[cartPos] += qty;
+    } else {
+        cartIds.push(id);
+        cartQty.push(qty);
+    }
+    document.getElementById("cartMessage").innerText ="Added " + qty + " x " + names[pos] + " to cart";
+    displayCart();
+}
+function removeFromCart() {
+    let id = document.getElementById("removeId")
+                 .value.trim().toUpperCase();
+    let pos = cartIds.indexOf(id);
+    if (pos === -1) {
+        document.getElementById("cartMessage").innerText =
+            "Error: " + id + " is not in your cart.";
+        return;
+    }
+    let productPos = ids.indexOf(id);//to restore the stock aftervremoving
+    stocks[productPos] += cartQty[pos];//addsvremoved product to avl stock
+    cartIds.splice(pos, 1);
+    cartQty.splice(pos, 1);
+    document.getElementById("cartMessage").innerText ="Removed " + names[productPos] + " from cart.";
+    displayCart();
+}
+function checkout() {
+    let invoiceArea = document.getElementById("invoice");
+    if (cartIds.length === 0) {
+        invoiceArea.innerText = "Error: Your cart is empty";
+        return;
+    }
+    let name = document.getElementById("custName").value.trim();
+    let validName = true;
+    let wordCount = 0;
+    for (const ch of name) {
+        if (!((ch >= "A" && ch <= "Z") ||(ch >= "a" && ch <= "z") ||ch === " ")) {
+            validName = false;
+        }
+    }
+    //count words to know atleast user enters first and last name
+    let nameWords = name.split(" ");
+    for (let i = 0; i < nameWords.length; i++) {
+        if (nameWords[i] !== "") {
+            wordCount++;
+        }
+    }
+    //validate name
+    if (!validName || wordCount < 2) {
+        invoiceArea.innerText ="Error: Enter your full name (first and last name, letters only)";
+        return;
+    }
+    let email = document.getElementById("custEmail").value.trim().toLowerCase();
+    let at = email.indexOf("@");
+    let lastAt = email.lastIndexOf("@");
+    let dot = email.lastIndexOf(".");
+    if (at <= 0 ||at !== lastAt ||dot <= at + 1 ||email.endsWith(".") ||email.includes(" ")) {
+        invoiceArea.innerText ="Error: Enter a valid email address";
+        return;
+    }
+    let phone = document.getElementById("custPhone").value.trim();
+    let validPhone = true;
+    for (const ch of phone) {
+        if (ch < "0" || ch > "9") {
+            validPhone = false;
+        }
+    }
+    if (phone.length !== 10 ||!validPhone ||phone[0] < "6" ||phone[0] > "9") {
+        invoiceArea.innerText ="Error: Phone must be 10 digits and start with 6, 7, 8 or 9";
+        return;
+    }
+    let pin = document.getElementById("custPin").value.trim();
+    let validPin = true;
+    for (const ch of pin) {
+        if (ch < "0" || ch > "9") {
+            validPin = false;
+        }
+    }
+    if (pin.length !== 6 ||!validPin ||pin[0] === "0") {
+        invoiceArea.innerText ="Error: Pincode must be 6 digits and cannot start with 0";
+        return;
+    }
+    let coupon = document.getElementById("coupon").value.trim().toUpperCase();
+    let discount = 0;
+    let freeShip = false;
+    let validCoupon = true;
+    if (coupon === "") {
+        discount = 0;
+    } else if (coupon === "FREESHIP") {
+        freeShip = true;
+    } else if (coupon.startsWith("SAVE")) {
+        let valueText = coupon.slice(4);
+        let digits = true;
+        for (const ch of valueText) {
+            if (ch < "0" || ch > "9") {
+                digits = false;
+            }
+        }
+        let percent = Number(valueText);
+        if (valueText === "" ||!digits ||!Number.isInteger(percent) ||percent < 5 ||percent > 50) {
+            validCoupon = false;
+        } else {
+            discount = percent;
+        }
+    } else if (coupon.startsWith("FLAT")) {
+        let valueText = coupon.slice(4);
+        let digits = true;
+        for (const ch of valueText) {
+            if (ch < "0" || ch > "9") {
+                digits = false;
+            }
+        }
+        let amount = Number(valueText);
+        if (valueText === "" ||!digits ||!Number.isInteger(amount) ||amount < 50 ||amount > 1000) {
+            validCoupon = false;
+        } else {
+            discount = amount;
+        }
+    } else {
+        validCoupon = false;
+    }
+    if (!validCoupon) {
+        invoiceArea.innerText ="Error: Invalid coupon code";
+        return;
+    }
+    let subtotal = 0;
+    for (let i = 0; i < cartIds.length; i++) {
+        let pos = ids.indexOf(cartIds[i]);
+        subtotal += prices[pos] * cartQty[i];
+    }
+    if (coupon.startsWith("SAVE")) {
+        discount = subtotal * discount / 100;
+    }
+    if (coupon.startsWith("FLAT")) {
+        discount = Math.min(discount, subtotal);
+    }
+    let afterDiscount = subtotal - discount;
+    let shipping = 0;
+    if (afterDiscount >= FREE_SHIPPING_LIMIT ||freeShip) {
+        shipping = 0;
+    } else {
+        shipping = SHIPPING_FEE;
+    }
+    let gst = afterDiscount * GST_RATE / 100;
+    let grand = afterDiscount + gst + shipping;
+    let cleanWords = [];
+    let initials = "";
+    for (let i = 0; i < nameWords.length; i++) {
+        if (nameWords[i] === "") {
+            continue;
+        }
+        let word =
+            nameWords[i].charAt(0).toUpperCase() +
+           nameWords[i].slice(1).toLowerCase();
+        cleanWords.push(word);
+        initials += word.charAt(0).toUpperCase();
+    }
+    let finalName = cleanWords.join(" ");
+    invoiceCount++;
+    let invoiceNo ="INV-" +String(invoiceCount).padStart(4, "0") +"-" + initials;
+    let maskedPhone = "*".repeat(6) + phone.slice(6);
+    let line = "-".repeat(44);
+    let equalLine = "=".repeat(44);
+    let bill = "";
+    bill += equalLine + "\n";
+    bill += "INVOICE: " + invoiceNo + "\n";
+    bill += "Customer: " + finalName + "\n";
+    bill += "Email: " + email + "\n";
+    bill += "Phone: " + maskedPhone + "\n";
+    bill += "Pincode: " + pin + "\n";
+    bill += line + "\n";
+    for (let i = 0; i < cartIds.length; i++) {
+        let pos = ids.indexOf(cartIds[i]);
+        let lineTotal = prices[pos] * cartQty[i];
+        bill +=
+            names[pos].padEnd(20) +
+            String(cartQty[i]).padStart(2) +
+            " x " +
+            String(prices[pos]).padStart(6) +
+            " = " +
+            lineTotal.toFixed(2).padStart(10) +
+            "\n";
+    }
+    bill += line + "\n";
+    bill +="Subtotal:".padEnd(32) +subtotal.toFixed(2).padStart(12) + "\n";
+    bill +=
+        ("Discount (" + (coupon || "NONE") + "):").padEnd(32) +
+        ("-" + discount.toFixed(2)).padStart(12) + "\n";
+    bill +="After discount:".padEnd(32) + afterDiscount.toFixed(2).padStart(12) + "\n";
+    bill +="GST (18%):".padEnd(32) +gst.toFixed(2).padStart(12) + "\n";
+    bill +=
+        "Shipping:".padEnd(32) +
+        (shipping === 0 ? "FREE" : shipping.toFixed(2)).padStart(12) +
+        "\n";
+    bill +=
+        "GRAND TOTAL:".padEnd(32) +
+        grand.toFixed(2).padStart(12) + "\n";
+    bill += equalLine + "\n";
+    bill += "Thank you for shopping, " +
+            finalName.split(" ")[0] + "!";
+    invoiceArea.innerText = bill;
+    cartIds.length = 0;
+    cartQty.length = 0;
+    displayCart();
+    console.log("Cart after checkout:", cartIds.length);
+    alert(
+        "Order " + invoiceNo +
+        " placed. Pay Rs. " + grand.toFixed(2)
+    );
+}
+</script>
+</body>
+</html>

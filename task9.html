@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Delivery Partner Weekly Payout</title>
+    <link href="delivery.css" rel="stylesheet">
+</head>
+<body>
+<h2>Delivery Partner Weekly Payout</h2>
+<div id="result"></div>
+<script>
+var weekCount = 100;
+function dayName(day) {
+  switch(day) {
+   case 1: return "Monday";
+   case 2: return "Tuesday";
+   case 3: return "Wednesday";
+   case 4: return "Thursday";
+   case 5: return "Friday";
+   case 6: return "Saturday";
+   case 7: return "Sunday";
+  }
+}
+function ratePerDelivery(distance) {
+  if(distance<=2) {
+  return 25;
+ }
+ else if(distance <= 4) {
+ return 35;
+ }
+ else {
+ return 50;
+ }
+}
+function dailyIncentive(deliveries) {
+ if(deliveries >= 25) {
+   return 300;
+ }
+ else if(deliveries >= 18) {
+   return 150;
+ }
+ else if(deliveries >= 10) {
+   return 60;
+ }
+ else {
+   return 0;
+ }
+}
+function weeklyBonus(total) {
+ if(total >= 120) {
+ return 500;
+ }
+ else if(total >= 90) {
+ return 250;
+ }
+ else {
+ return 0;
+ }
+}
+function ratingAdjustment(rating, base) {
+ if(rating >= 4.8) {
+ return base * 0.05;
+ }
+ else if(rating >= 4.5) {
+ return base * 0.03;
+ }
+ else if(rating >= 4.0) {
+ return 0;
+ }
+ else {
+ return -(base * 0.02);
+ }
+}
+function readNumber(message, min, max, wholeOnly) {
+ var value;
+ while(true) {
+   value = prompt(message);
+   if(value === null) {
+   return null;
+   }
+   if(value == "") {
+   alert("Please enter a value");
+   continue;
+   }
+   value = Number(value);
+   if(isNaN(value) || value < min || value > max) {
+   alert("Invalid input. Please try again.");
+   }
+   else if(wholeOnly && value % 1 != 0) {
+   alert("Please enter a whole number.");
+   }
+   else {
+   return value;
+   }
+ }
+}
+function money(value) {
+    return value.toFixed(2);
+}
+var name = prompt("Enter partner name:");
+while(name !== null && name == "") {
+    alert("Name cannot be empty");
+    name = prompt("Enter partner name:");
+}
+if(name === null) {
+   alert("Operation cancelled");
+}
+else {
+ var rating = readNumber( "Enter rating (1 to 5):", 1, 5, false );
+ if(rating === null) {
+   alert("Operation cancelled");
+ }
+ else {
+ var totalDeliveries = 0;
+ var base = 0;
+ var incentives = 0;
+ var totalKm = 0;
+ var bestCount = -1;
+ var bestDay = "";
+ var rows = "";
+ var cancelled = false;
+ for(var i = 1; i <= 7; i++) {
+ var day = dayName(i);
+ var deliveries = readNumber( "Enter deliveries for " + day + " (0 to 40):", 0, 40, true);
+ if(deliveries === null) {
+   cancelled = true;
+   break;
+   }
+ var distance = 0;
+ if(deliveries > 0) {
+ distance = readNumber( "Enter average distance for " + day + " (0.1 to 7 km):", 0.1, 7, false );
+ if(distance === null) {
+ cancelled = true;
+ break;
+ }
+}
+ var rate = 0;
+ var earnings = 0;
+ var incentive = 0;
+ if(deliveries > 0) {
+   rate = ratePerDelivery(distance);
+   earnings = deliveries * rate;
+   incentive = dailyIncentive(deliveries);
+   totalKm = totalKm + (deliveries * distance);
+ }
+ totalDeliveries = totalDeliveries + deliveries;
+ base +=  earnings;
+ incentives += incentive;
+ if(deliveries > bestCount) {
+ bestCount = deliveries;
+ bestDay = day;
+ }
+ rows = rows +
+ "<tr>" +
+ "<td>" + day + "</td>" +
+ "<td>" + deliveries + "</td>" +
+ "<td>" + distance.toFixed(1) + "</td>" +
+ "<td>" + rate + "</td>" +
+ "<td>" + money(earnings) + "</td>" +
+ "<td>" + money(incentive) + "</td>" +
+ "</tr>";
+ }
+ if(cancelled) {
+   alert("Operation cancelled");
+   }
+ else {
+   if(totalDeliveries == 0) {
+     document.getElementById("result").innerHTML =
+     "<h3>No deliveries entered, so there is no payout.</h3>";
+   }
+ else {
+ var late = readNumber( "Enter late deliveries (0 to " + totalDeliveries + "):", 0, totalDeliveries, true);
+ if(late === null) {
+   alert("Operation cancelled");
+ }
+ else {
+ var rain = readNumber( "Enter rainy days (0 to 7):", 0, 7, true );
+ if(rain === null) {
+ alert("Operation cancelled");
+ }
+ else {
+   var bonus = weeklyBonus(totalDeliveries);
+   var rainBonus = rain * 40;
+   var ratingAdd = ratingAdjustment(rating, base);
+   var fuel = totalKm * 2;
+   var gross = base + incentives + bonus + rainBonus + ratingAdd + fuel;
+   var penalty = late * 20;
+   var insurance = 49;
+   var net = gross - penalty - insurance;
+   var message;
+   if(net >= 5000) {
+   message = "Great week! Payout in 24 hours.";
+   }
+ else {
+ message = "Payout in 48 hours.";
+ }
+ weekCount++;
+ document.getElementById("result").innerHTML =
+ "<h3>Payout Slip #" + weekCount +
+ " - " + name + "</h3>" +
+ "<table border='1' cellpadding='8'>" +
+ "<tr>" +
+ "<th>Day</th>" +
+ "<th>Deliveries</th>" +
+ "<th>Avg km</th>" +
+ "<th>Rate</th>" +
+ "<th>Earnings</th>" +
+ "<th>Incentive</th>" +
+ "</tr>" +
+ rows +
+ "</table><br>" +
+ "Total Deliveries: " + totalDeliveries + "<br>" +
+ "Base Earnings: Rs." + money(base) + "<br>" +
+ "Daily Incentives: Rs." + money(incentives) + "<br>" +
+ "Weekly Bonus: Rs." + money(bonus) + "<br>" +
+ "Rain Bonus: Rs." + money(rainBonus) + "<br>" +
+ "Rating Adjustment: Rs." + money(ratingAdd) + "<br>" +
+ "Fuel Allowance: Rs." + money(fuel) +
+ " (" + totalKm.toFixed(1) + " km)<br>" +
+ "<b>Gross: Rs." + money(gross) + "</b><br>" +
+ "Late Penalty: Rs." + money(penalty) + "<br>" +
+ "Insurance: Rs." + money(insurance) + "<br>" +
+ "<h3>Net Payout: Rs." + money(net) + "</h3>" +
+ "Best Day: " + bestDay +
+ " with " + bestCount + " deliveries.<br>" +
+ "<b>" + message + "</b><br><br>" +
+ "Rating Type: " + typeof rating + "<br>" +
+ "Total Deliveries Type: " +
+ typeof totalDeliveries;
+ alert("Weekly payout calculated successfully!");
+ }
+ }
+ }
+ }
+ }
+}
+</script>
+</body>
+</html>

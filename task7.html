@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Savings Goal Planner</title>
+    <link href="goal.css" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+    <h2>Savings Goal Planner</h2>
+    <label>Goal Name:</label>
+    <input type="text" id="goal"><br>
+    <label>Target Amount (Rs):</label>
+    <input type="text" id="target"><br>
+    <label>Already Saved (Rs):</label>
+    <input type="text" id="saved"><br>
+    <label>Monthly Saving (Rs):</label>
+    <input type="text" id="monthly"><br>
+    <label>Yearly Interest Rate (%):</label>
+    <input type="text" id="rate"><br>
+    <button onclick="makePlan()">Make Plan</button>
+    <p id="message"></p>
+    <div id="summary"></div>
+    <p id="sessionLine"></p>
+</div>
+<script>
+console.log(bankName);
+var bankName = "Prime Bank";
+const MAX_MONTHS = 600;
+const MAX_YEARS_SHOWN = 10;
+var plansCreated = 0;
+document.write("<h3 style='text-align:center'>" +
+    bankName + " - Savings Goal Planner</h3>");
+function makePlan() {
+    document.getElementById("message").innerText = "";
+    document.getElementById("summary").innerHTML = "";
+    var goalName = document.getElementById("goal").value;
+    var rawTarget = document.getElementById("target").value;
+    var rawSaved = document.getElementById("saved").value;
+    var rawMonthly = document.getElementById("monthly").value;
+    var rawRate = document.getElementById("rate").value;
+    var target = parseFloat(rawTarget);
+    var saved = parseFloat(rawSaved);
+    var monthly = parseFloat(rawMonthly);
+    var rate = parseFloat(rawRate);
+    if (!goalName) {
+        document.getElementById("message").innerText =
+            "Error: Goal name is required";
+        return;
+    }
+    else if (target !== target || saved !== saved ||
+             monthly !== monthly || rate !== rate) {
+        document.getElementById("message").innerText =
+            "Error: Enter numbers only";
+        return;
+    }
+    else if (target <= 0 || monthly <= 0) {
+        document.getElementById("message").innerText =
+            "Error: Target and monthly saving must be greater than 0";
+        return;
+    }
+    else if (saved < 0 || rate < 0) {
+        document.getElementById("message").innerText =
+            "Error: Saved amount and rate cannot be negative";
+        return;
+    }
+    else if (rate > 30) {
+        document.getElementById("message").innerText =
+            "Error: Rate above 30% looks wrong";
+        return;
+    }
+    if (saved >= target) {
+        document.getElementById("summary").innerHTML =
+            "Goal already reached! You have saved Rs. " +
+            saved.toFixed(2) + " for " + goalName + ".";
+        alert("Goal already reached");
+        return;
+    }
+    var balance = saved;
+    var month = 0;
+    var interestEarned = 0;
+    var skipped = 0;
+    var reachable = true;
+    while (balance < target) {
+        month++;
+        if (month > MAX_MONTHS) {
+            reachable = false;
+            break;
+        }
+        var interest = balance * rate / 1200;
+        balance = balance + interest;
+        interestEarned = interestEarned + interest;
+        if (month % 12 === 0) {
+            skipped++;
+        }
+        else {
+            balance = balance + monthly;
+        }
+    }
+    var years = Math.floor(month / 12);
+    var extra = month % 12;
+    var deposited = saved + monthly * (month - skipped);
+    var code;
+    var planType;
+    if (month <= 12) {
+        code = "Q";
+        planType = "Quick goal";
+    }
+    else if (month <= 36) {
+        code = "S";
+        planType = "Short-term goal";
+    }
+    else if (month <= 120) {
+        code = "M";
+        planType = "Medium-term goal";
+    }
+    else {
+        code = "L";
+        planType = "Long-term goal";
+    }
+    var advice;
+    switch (code) {
+        case "Q":
+            advice = "Keep it in a savings account.";
+            break;
+        case "S":
+            advice = "A recurring deposit is a good fit.";
+            break;
+        case "M":
+        case "L":
+            advice = "Consider a fixed deposit or mutual fund.";
+            break;
+        default:
+            advice = "-";
+    }
+    var table = "";
+    table += "<table border='1' cellpadding='5'>";
+    table += "<tr>";
+    table += "<th>Year</th>";
+    table += "<th>Year-end balance</th>";
+    table += "<th>Progress</th>";
+    table += "</tr>";
+    var yearBalance = saved;
+    for (var year = 1; year <= MAX_YEARS_SHOWN; year++) {
+        for (let m = 1; m <= 12; m++) {
+            var interest = yearBalance * rate / 1200;
+            yearBalance = yearBalance + interest;
+            if (m === 12) {
+                continue;
+            }
+            yearBalance = yearBalance + monthly;
+        }
+        var filled = Math.floor(yearBalance / target * 20);
+        if (filled > 20) {
+            filled = 20;
+        }
+        var bar = "";
+        for (var j = 1; j <= 20; j++) {
+            bar += (j <= filled) ? "#" : "-";
+        }
+        var rowColor = (year & 1) ?
+            "#eeeeee" : "#ffffff";
+        table += "<tr bgcolor='" + rowColor + "'>";
+        table += "<td>" + year + "</td>";
+        table += "<td>Rs. " +
+            yearBalance.toFixed(2) + "</td>";
+        table += "<td>" + bar + "</td>";
+        table += "</tr>";
+        if (yearBalance >= target) {
+            break;
+        }
+    }
+    table += "</table>";
+    plansCreated++;
+    var output = "";
+    output += "<h3>Goal: " + goalName + "</h3>";
+    output += "Target: Rs. " + target.toFixed(2) +
+        " | Already saved: Rs. " + saved.toFixed(2) + "<br>";
+    output += "Monthly saving: Rs. " +
+        monthly.toFixed(2) + " | Interest: " +
+        rate + "% a year<br>";
+    if (reachable) {
+        output += "Time needed: " + years +
+            " year(s) " + extra +
+            " month(s) (" + month + " months)<br>";
+        output += "Months without saving: " +
+            skipped + " (every 12th month)<br>";
+        output += "Total deposited: Rs. " +
+            deposited.toFixed(2) + "<br>";
+        output += "Interest earned: Rs. " +
+            interestEarned.toFixed(2) + "<br>";
+        output += "Final balance: Rs. " +
+            balance.toFixed(2) + "<br>";
+        output += "Plan type: " + planType + "<br>";
+        output += "Advice: " + advice + "<br>";
+    }
+    else {
+        output += "<h3>Not reachable within 50 years " +
+            "(600 months) at this saving rate.</h3>";
+    }
+    output += table;
+    document.getElementById("summary").innerHTML = output;
+    document.getElementById("sessionLine").innerText =
+        "Plans created in this session: " + plansCreated;
+    console.log(plansCreated);
+    console.log(typeof m);
+    console.log(year);
+    console.log(typeof rawTarget, typeof target);
+    console.log(rawTarget == target, rawTarget === target);
+    if (reachable) {
+        alert("Goal reached in " + month + " months");
+    }
+    else {
+        alert("Goal not reachable in 50 years");
+    }
+}
+</script>
+</body>
+</html>

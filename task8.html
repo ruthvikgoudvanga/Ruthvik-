@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick Grocery Delivery Order</title>
+    <link href="grocery.css" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+    <h2>Quick Grocery Delivery Order</h2>
+    <h3>Catalogue</h3>
+    <table id="catalogue"></table>
+    <h3>Add to Cart</h3>
+    <label>Select Item:</label>
+    <select id="item"></select>
+    <label>Quantity:</label>
+    <input type="number" id="qty" min="1" max="10">
+    <button onclick="addToCart()">Add to Cart</button>
+    <button onclick="clearCart()">Clear Cart</button>
+    <h3>Shopping Cart</h3>
+    <table id="cart">
+        <tr>
+            <th>Item</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Total</th>
+        </tr>
+    </table>
+    <p id="cartTotal">Items Total: ₹0</p>
+    <p id="units">Total Units: 0</p>
+    <h3>Delivery Details</h3>
+    <label>Distance (KM):</label>
+    <input type="number" id="distance" step="0.1">
+    <br>
+    <label>
+        <input type="checkbox" id="rain">
+        It is raining
+    </label>
+    <br>
+    <label>Time Slot:</label>
+    <select id="slot">
+        <option value="Normal">Normal</option>
+        <option value="Peak">Peak</option>
+        <option value="Late night">Late night</option>
+    </select>
+    <br>
+    <label>
+        <input type="checkbox" id="member">
+        QuickPass Member
+    </label>
+    <br>
+    <label>
+        <input type="checkbox" id="newCustomer">
+        New Customer
+    </label>
+    <br>
+    <label>Coupon:</label>
+    <input type="text" id="coupon" placeholder="Enter coupon">
+    <br>
+    <label>Tip:</label>
+    <select id="tip">
+        <option value="0">₹0</option>
+        <option value="10">₹10</option>
+        <option value="20">₹20</option>
+        <option value="30">₹30</option>
+    </select>
+    <br>
+    <label>Payment:</label>
+    <select id="payment">
+        <option value="UPI">UPI</option>
+        <option value="Card">Card</option>
+        <option value="Cash">Cash on Delivery</option>
+    </select>
+    <br><br>
+    <button onclick="placeOrder()">Place Order</button>
+    <p id="error"></p>
+    <div id="invoice"></div>
+    <h3>Delivery Fee Chart</h3>
+    <div id="feeChart"></div>
+    <p id="types"></p>
+</div>
+<script>
+var rows = "";
+var itemsTotal = 0;
+var vegTotal = 0;
+var units = 0;
+var frozen = false;
+var orderCounter = 101;
+buildCatalogue();
+function productName(n) {
+    switch(n) {
+        case 1: return "Milk 1 L";
+        case 2: return "Eggs (6)";
+        case 3: return "Bananas 1 kg";
+        case 4: return "Tomatoes 1 kg";
+        case 5: return "Potato chips";
+        case 6: return "Cold drink 2 L";
+        case 7: return "Ice cream tub";
+        case 8: return "Frozen peas";
+        default: return "";
+    }
+}
+function productPrice(n) {
+    switch(n) {
+        case 1: return 62;
+        case 2: return 78;
+        case 3: return 55;
+        case 4: return 40;
+        case 5: return 20;
+        case 6: return 95;
+        case 7: return 180;
+        case 8: return 120;
+        default: return 0;
+    }
+}
+function productType(n) {
+    switch(n) {
+        case 1:
+        case 2: return "D (Dairy)";
+        case 3:
+        case 4: return "V (Vegetables)";
+        case 5:
+        case 6: return "S (Snacks)";
+        case 7:
+        case 8: return "F (Frozen)";
+        default: return "";
+    }
+}
+function buildCatalogue() {
+    var html = "<tr><th>No.</th><th>Item</th><th>Type</th><th>Price</th></tr>";
+    var dropdown = "";
+    for(var i = 1; i <= 8; i++) {
+        html += "<tr><td>" + i + "</td><td>" +
+        productName(i) + "</td><td>" +
+        productType(i) + "</td><td>₹" +
+        money(productPrice(i)) + "</td></tr>";
+        dropdown += "<option value='" + i + "'>" +
+        productName(i) + "</option>";
+    }
+    document.getElementById("catalogue").innerHTML = html;
+    document.getElementById("item").innerHTML = dropdown;
+}
+function money(n) {
+    return Number(n).toFixed(2);
+}
+function addToCart() {
+    var n = Number(document.getElementById("item").value);
+    var qText = document.getElementById("qty").value;
+    var q = Number(qText);
+    if(qText === "" || isNaN(q) || q % 1 !== 0 || q < 1 || q > 10) {
+        document.getElementById("error").innerText =
+        "Quantity must be a whole number between 1 and 10.";
+        return;
+    }
+    var name = productName(n);
+    var price = productPrice(n);
+    var total = price * q;
+    rows += "<tr><td>" + name + "</td><td>" + q +
+    "</td><td>₹" + money(price) + "</td><td>₹" +
+    money(total) + "</td></tr>";
+    itemsTotal += total;
+    units += q;
+    if(n === 3 || n === 4) {
+        vegTotal += total;
+    }
+    if(n === 7 || n === 8) {
+        frozen = true;
+    }
+    document.getElementById("error").innerText = "";
+    showCart();
+    document.getElementById("qty").value = "";
+}
+function showCart() {
+    var html = "<tr><th>Item</th><th>Quantity</th><th>Price</th><th>Total</th></tr>";
+    html += rows;
+    document.getElementById("cart").innerHTML = html;
+    document.getElementById("cartTotal").innerText =
+    "Items Total: ₹" + money(itemsTotal);
+    document.getElementById("units").innerText =
+    "Total Units: " + units;
+}
+function clearCart() {
+    rows = "";
+    itemsTotal = 0;
+    vegTotal = 0;
+    units = 0;
+    frozen = false;
+    showCart();
+    document.getElementById("invoice").innerHTML = "";
+    document.getElementById("feeChart").innerHTML = "";
+    document.getElementById("error").innerText =
+    "Cart cleared successfully.";
+}
+function deliveryFee(distance, member) {
+    if(distance <= 0 || distance > 7) {
+        return -1;
+    }
+    if(member) {
+        return 0;
+    }
+    if(distance <= 2) {
+        if(itemsTotal >= 199) {
+            return 0;
+        }
+        return 15;
+    }
+    else if(distance <= 4) {
+        if(itemsTotal >= 399) {
+            return 0;
+        }
+        return 30;
+    }
+    else if(distance <= 7) {
+        if(itemsTotal >= 599) {
+            return 0;
+        }
+        return 50;
+    }
+    return -1;
+}
+function surgeFee(raining, slot) {
+    var surge = 0;
+    if(raining) {
+        surge += 20;
+    }
+    switch(slot) {
+        case "Normal":
+            surge += 0;
+            break;
+        case "Peak":
+            surge += 15;
+            break;
+        case "Late night":
+            surge += 25;
+            break;
+    }
+    return Math.min(surge, 40);
+}
+function couponDiscount(coupon, newCustomer) {
+    if(coupon === "") {
+        return 0;
+    }
+    if(coupon === "FIRST100") {
+        if(newCustomer && itemsTotal >= 299) {
+            return 100;
+        }
+        return -1;
+    }
+    else if(coupon === "FRESH20") {
+        if(vegTotal > 0) {
+            return Math.min(vegTotal * 0.20, 60);
+        }
+        return -1;
+    }
+    return -1;
+}
+function etaMinutes(distance, units, raining, slot) {
+    var time = 8 +
+    Math.ceil(distance) * 2 +
+    Math.ceil(units / 5);
+    if(raining) {
+        time += 4;
+    }
+    if(slot !== "Normal") {
+        time += 3;
+    }
+    return time;
+}
+function showFeeChart(member) {
+    var html = "<table><tr><th>Distance (KM)</th><th>Delivery Fee</th></tr>"
+    for(var i = 1; i <= 7; i++) {
+        var fee = deliveryFee(i, member);
+        html += "<tr><td>" + i + "</td><td>" +
+        (fee === 0 ? "Free" : "₹" + money(fee)) +
+        "</td></tr>";
+    }
+    html += "</table>";
+    document.getElementById("feeChart").innerHTML = html;
+}
+function placeOrder() {
+    document.getElementById("error").innerText = "";
+    if(units === 0) {
+        document.getElementById("error").innerText =
+        "Please add items to the cart before placing an order.";
+        return;
+    }
+    var dText = document.getElementById("distance").value;
+    var distance = Number(dText);
+    if(dText === "" || isNaN(distance) || distance <= 0) {
+        document.getElementById("error").innerText =
+        "Enter a valid distance greater than 0.";
+        return;
+    }
+    var raining = document.getElementById("rain").checked;
+    var slot = document.getElementById("slot").value;
+    var member = document.getElementById("member").checked;
+    var newCustomer = document.getElementById("newCustomer").checked;
+    var coupon = document.getElementById("coupon").value;
+    var tip = Number(document.getElementById("tip").value);
+    var payment = document.getElementById("payment").value;
+    var delivery = deliveryFee(distance, member);
+    if(delivery === -1) {
+        document.getElementById("error").innerText =
+        "Sorry! Delivery is available only within 7 KM.";
+        return;
+    }
+    var discount = couponDiscount(coupon, newCustomer);
+    var couponMessage = "No coupon";
+    if(discount === -1) {
+        couponMessage = "Coupon not valid (ignored)";
+        discount = 0;
+    }
+    else if(discount > 0) {
+        couponMessage = coupon + " - ₹" + money(discount);
+    }
+    var smallFee = itemsTotal < 100 ? 20 : 0;
+    var handling = 5;
+    var packaging = frozen ? 10 : 0;
+    var surge = surgeFee(raining, slot);
+    var platform = 3;
+    var cod = 0;
+    if(payment === "Cash") {
+        if(itemsTotal - discount > 1500) {
+            document.getElementById("error").innerText =
+            "Cash on delivery is not available above ₹1500. Please choose UPI or Card.";
+            return;
+        }
+        cod = 10;
+      }
+    var total = itemsTotal - discount +
+    delivery + smallFee + handling +
+    packaging + surge + platform +
+    tip + cod;
+    var eta = etaMinutes(distance, units, raining, slot);
+    var etaMessage = eta <= 15 ?
+    "Express: arriving in about " + eta + " minutes" :
+    "Arriving in about " + eta + " minutes";
+    var orderId = "QD" + orderCounter;
+    var invoice = "<h3>Order " + orderId + "</h3>";
+    invoice += "<table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>";
+    invoice += rows;
+    invoice += "</table>";
+    invoice += "<table>";
+    invoice += "<tr><td>Items Total</td><td>₹" + money(itemsTotal) + "</td></tr>";
+    invoice += "<tr><td>Coupon: " + couponMessage + "</td><td>₹" + money(discount) + "</td></tr>";
+    invoice += "<tr><td>Delivery Fee</td><td>" +
+    (delivery === 0 ? "Free" : "₹" + money(delivery)) + "</td></tr>";
+    invoice += "<tr><td>Small Cart Fee</td><td>₹" + money(smallFee) + "</td></tr>";
+    invoice += "<tr><td>Handling Fee</td><td>₹" + money(handling) + "</td></tr>";
+    invoice += "<tr><td>Packaging Fee (Frozen)</td><td>₹" + money(packaging) + "</td></tr>";
+    invoice += "<tr><td>Surge Fee</td><td>₹" + money(surge) + "</td></tr>";
+    invoice += "<tr><td>Platform Fee</td><td>₹" + money(platform) + "</td></tr>";
+    invoice += "<tr><td>Tip</td><td>₹" + money(tip) + "</td></tr>";
+    invoice += "<tr><td>Cash on Delivery Fee</td><td>₹" + money(cod) + "</td></tr>";
+    invoice += "<tr><th>Total Payable</th><th>₹" + money(total) + "</th></tr>";
+    invoice += "</table>";
+    invoice += "<p><b>" + etaMessage + "</b></p>";
+    document.getElementById("invoice").innerHTML = invoice;
+    showFeeChart(member);
+    document.getElementById("types").innerText =
+    "typeof distance: " + typeof distance +
+    " | typeof raining: " + typeof raining +
+    " | typeof coupon: " + typeof coupon;
+    alert("Order placed successfully! Order ID: " + orderId);
+    orderCounter++;
+    rows = "";
+    itemsTotal = 0;
+    vegTotal = 0;
+    units = 0;
+    frozen = false;
+    showCart();
+}
+</script>
+</body>
+</html>

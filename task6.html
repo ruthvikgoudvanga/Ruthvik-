@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Result Processor</title>
+    <link href="student.css" rel="stylesheet">
+</head>
+<body>
+<h2>Student Result Processor</h2>
+<button onclick="processStudent()">Process Student</button>
+<p id="welcome"></p>
+<div id="report"></div>
+<script>
+console.log(schoolName);
+var schoolName = "Green Valley School";
+document.getElementById("welcome").innerText = "Welcome to " + schoolName;
+const PASS_MARK = 35;
+const MAX_SUBJECTS = 6;
+const MAX_ABSENT = 3;
+var studentsProcessed = 0;
+var passCount = 0;
+var failCount = 0;
+function processStudent() {
+    let name, valid;
+    do {
+        name = prompt("Enter student name:");
+        valid = true;
+        if (!name) {
+            valid = false;
+        }
+        for (let ch of name || "") {
+            if (ch >= "0" && ch <= "9") {
+                valid = false;
+                break;
+            }
+        }
+    } while (!valid);
+    let rawRoll, roll;
+    do {
+        rawRoll = prompt("Enter roll number:");
+        roll = parseInt(rawRoll);
+    } while (roll !== roll || roll < 1 ||
+             roll > 999 || rawRoll != roll);
+    let section = (roll & 1) ? "A" : "B";
+    let n;
+    do {
+        n = Number(prompt("Enter number of subjects:"));
+    } while (n !== n || n < 1 ||
+             n > MAX_SUBJECTS || n % 1 != 0);
+    let total = 0;
+    let attended = 0;
+    let absent = 0;
+    let failed = 0;
+    let highest = 0, lowest = 0;
+    let highName = "", lowName = "";
+    let withheld = false;
+    let report = "";
+    let rawMarks, marks;
+    var lastSubject;
+    for (let i = 1; i <= n; i++) {
+        lastSubject = prompt("Enter subject name:")
+            || "Subject " + i;
+        do {
+            rawMarks = prompt(
+                "Enter marks for " + lastSubject +
+                " (-1 for absent):"
+            );
+            marks = parseFloat(rawMarks);
+        } while (
+            marks !== marks ||
+            (marks != -1 && (marks < 0 || marks > 100)) ||
+            rawMarks != marks
+        );
+        if (marks == -1) {
+            absent++;
+            report += i + ". " + lastSubject +
+                ": ABSENT<br>";
+            if (absent === MAX_ABSENT) {
+                withheld = true;
+                break;
+            }
+            continue;
+        }
+        total += marks;
+        attended++;
+        if (attended == 1) {
+            highest = lowest = marks;
+            highName = lowName = lastSubject;
+        }
+        else {
+            if (marks > highest) {
+                highest = marks;
+                highName = lastSubject;
+            }
+            if (marks < lowest) {
+                lowest = marks;
+                lowName = lastSubject;
+            }
+        }
+        let bar = "";
+        for (let j = 1; j <= Math.floor(marks / 10); j++) {
+            bar += "#";
+        }
+        if (marks < PASS_MARK) {
+            failed++;
+            report += i + ". " + lastSubject +
+                ": " + marks + " (FAIL) " + bar + "<br>";
+        }
+        else {
+            report += i + ". " + lastSubject +
+                ": " + marks + " " + bar + "<br>";
+        }
+    }
+    let result;
+    if (withheld) {
+        result = "WITHHELD";
+    }
+    else if (attended == 0) {
+        result = "ABSENT";
+    }
+    else if (failed > 0) {
+        result = "FAIL";
+    }
+    else {
+        result = "PASS";
+    }
+    let average = attended > 0 ? total / attended : 0;
+    let grade = "-";
+    let remark = "-";
+    if (result == "PASS" || result == "FAIL") {
+        if (failed > 0) 
+        grade = "F";
+        else if (average >= 90) 
+        grade = "A+";
+        else if (average >= 75)
+         grade = "A";
+        else if (average >= 60)
+        grade = "B";
+        else grade = "C";
+        switch (grade) {
+            case "A+":
+                remark = "Outstanding";
+                break;
+            case "A":
+                remark = "Very good";
+                break;
+            case "B":
+            case "C":
+                remark = "Keep improving";
+                break;
+            case "F":
+                remark = "Needs re-exam";
+                break;
+        }
+    }
+    let scholarship = (result == "PASS" && average >= 85) ? "Eligible" : "Not eligible";
+    studentsProcessed++;
+    if (result == "PASS") passCount++;
+    else if (result == "FAIL") failCount++;
+    report =
+        "Student: " + name +
+        " (Roll " + roll + ", Section " + section + ")<br>" +
+        report + "Total: " + total +
+        " (" + attended + " attended, " + absent + " absent)<br>";
+    if (result == "PASS" || result == "FAIL") {
+        report +=
+            "Average: " + average.toFixed(2) + "<br>" +
+            "Highest: " + highName + " (" + highest + ")<br>" +
+            "Lowest: " + lowName + " (" + lowest + ")<br>" +
+            "Grade: " + grade + "<br>" +
+            "Remark: " + remark + "<br>";
+    }
+    else {
+        report += "Average: -<br>Highest / Lowest: -<br>Grade: -<br>Remark: -<br>";
+    }
+    report += "Result: " + result;
+    if (result == "FAIL") {
+        report += " (failed subjects: " + failed + ")";
+    }
+    else if (result == "WITHHELD") {
+        report += " (absent in " + absent + " subjects)";
+    }
+    else if (result == "ABSENT") {
+        report += " (no marks to process)";
+    }
+    report += "<br>Scholarship: " + scholarship;
+    document.getElementById("report").innerHTML = report;
+    document.getElementById("welcome").innerText =
+    "Class so far: " + studentsProcessed + " processed | " + passCount + " pass | " + failCount + " fail ";
+    console.log(typeof i);
+    console.log(lastSubject);
+    console.log(typeof rawMarks, typeof marks);
+    console.log(rawMarks == marks, rawMarks === marks);
+    alert("Result for " + name + ": " + result + (result == "FAIL" ? " (failed subjects: " + failed + ")" : ""));
+}
+</script>
+</body>
+</html>

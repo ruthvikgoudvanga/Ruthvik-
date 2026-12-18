@@ -1,0 +1,32 @@
+  body {
+        font-family: Arial, sans-serif;
+        background-color: #f2f2f2;
+        margin: 30px;
+    }
+    h2 {
+        color: darkblue;
+    }
+    button {
+        background-color: blue;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    button:hover {
+        background-color: darkblue;
+    }
+    #report {
+        background-color: white;
+        padding: 15px;
+        margin-top: 20px;
+        border-radius: 8px;
+        line-height: 1.8;
+    }
+    #welcome {
+    color: green;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
